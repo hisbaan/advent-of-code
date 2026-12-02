@@ -37,22 +37,3 @@ impl Problem for Day01 {
     return (sorted[0].0.parse::<usize>().unwrap() * sorted[1].0.parse::<usize>().unwrap() * sorted[2].0.parse::<usize>().unwrap()).to_string()
   }
 }
-
-#[test]
-fn part_1_example() {
-  let input = &[
-    ""
-  ]
-  .map(String::from);
-  assert_eq!((Day01 {}).part1(input), "");
-}
-
-#[test]
-fn part_2_example() {
-  let input = &[
-    ""
-  ]
-  .map(String::from);
-  assert_eq!((Day01 {}).part2(input), "");
-}
-
