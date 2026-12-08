@@ -58,7 +58,13 @@ impl Problem for Day05 {
   }
 }
 
-fn search_1(curr: usize, seen: &mut HashSet<usize>, instrs: &Vec<String>, depth: usize, regexes: &Regexes) {
+fn search_1(
+  curr: usize,
+  seen: &mut HashSet<usize>,
+  instrs: &Vec<String>,
+  depth: usize,
+  regexes: &Regexes,
+) {
   let re_add = Regex::new(r"\[(\d)\]").unwrap();
   let re_mult = Regex::new(r"\[\*(\d)\]").unwrap();
   let re_div = Regex::new(r"\[/(\d)\]").unwrap();
@@ -75,9 +81,7 @@ fn search_1(curr: usize, seen: &mut HashSet<usize>, instrs: &Vec<String>, depth:
         let oct_str = format!("{:o}", curr);
         oct_str.parse().unwrap()
       }
-      "[bksp]" => {
-        curr / 10
-      }
+      "[bksp]" => curr / 10,
       s if re_add.is_match(s) => {
         let cap: usize = re_add.captures(s).unwrap()[1].parse().unwrap();
         curr * 10 + cap
@@ -116,63 +120,58 @@ struct Regexes {
   re_repl: Regex,
 }
 
-fn search_2(curr: usize, seen: &mut HashSet<usize>, instrs: &Vec<String>, regexes: &Regexes) {
-  for instr in instrs {
-    let val = match instr.as_str() {
-      "[oct]" => {
-        let oct_str = format!("{:o}", curr);
-        let temp = oct_str.parse().unwrap();
-        if temp > 9999 { curr } else { temp }
-      }
-      "[bksp]" => {
-        curr / 10
-      }
-      s if regexes.re_add.is_match(s) => {
-        let cap: usize = regexes.re_add.captures(s).unwrap()[1].parse().unwrap();
-        let temp = curr * 10 + cap;
-        if temp > 9999 { curr } else { temp }
-      }
-      s if regexes.re_mult.is_match(s) => {
-        let cap: usize = regexes.re_mult.captures(s).unwrap()[1].parse().unwrap();
-        let temp = curr * cap;
-        if temp > 9999 { curr } else { temp }
-      }
-      s if regexes.re_div.is_match(s) => {
-        let cap: usize = regexes.re_div.captures(s).unwrap()[1].parse().unwrap();
-        curr / cap
-      }
-      s if regexes.re_repl.is_match(s) => {
-        let caps = regexes.re_repl.captures(s).unwrap();
-        let from = caps[1].to_string();
-        let to = caps[2].to_string();
-        curr
-          .to_string()
-          .replace(&from, &to)
-          .parse::<usize>()
-          .unwrap()
-      }
-      _ => {
-        panic!("Invalid instruction {instr}");
-      }
-    };
+fn search_2(start: usize, seen: &mut HashSet<usize>, instrs: &[String], regexes: &Regexes) {
+  let mut stack = vec![start];
+  seen.insert(start);
 
-    if seen.contains(&val) {
-      continue;
+  while let Some(curr) = stack.pop() {
+    for instr in instrs {
+      let val = match instr.as_str() {
+        "[oct]" => {
+          let temp = format!("{:o}", curr).parse().unwrap();
+          if temp > 9999 { curr } else { temp }
+        }
+        "[bksp]" => curr / 10,
+        s if regexes.re_add.is_match(s) => {
+          let cap: usize = regexes.re_add.captures(s).unwrap()[1].parse().unwrap();
+          let temp = curr * 10 + cap;
+          if temp > 9999 { curr } else { temp }
+        }
+        s if regexes.re_mult.is_match(s) => {
+          let cap: usize = regexes.re_mult.captures(s).unwrap()[1].parse().unwrap();
+          let temp = curr * cap;
+          if temp > 9999 { curr } else { temp }
+        }
+        s if regexes.re_div.is_match(s) => {
+          let cap: usize = regexes.re_div.captures(s).unwrap()[1].parse().unwrap();
+          curr / cap
+        }
+        s if regexes.re_repl.is_match(s) => {
+          let caps = regexes.re_repl.captures(s).unwrap();
+          curr
+            .to_string()
+            .replace(&caps[1], &caps[2])
+            .parse::<usize>()
+            .unwrap()
+        }
+        _ => panic!("Invalid instruction {instr}"),
+      };
+
+      if seen.insert(val) {
+        stack.push(val);
+      }
     }
-    seen.insert(val);
-
-    search_2(val, seen, instrs, regexes);
   }
 }
 
 #[test]
 fn part_1_example() {
-  let input = &[""].map(String::from);
-  assert_eq!((Day05 {}).part1(input), "");
+  let input = &["[9] [*9] [/2] [1->9] [oct] [bksp]"].map(String::from);
+  assert_eq!((Day05 {}).part1(input), "4268");
 }
 
 #[test]
 fn part_2_example() {
-  let input = &[""].map(String::from);
-  assert_eq!((Day05 {}).part2(input), "");
+  let input = &["[9] [*9] [/2] [1->9] [oct] [bksp]"].map(String::from);
+  assert_eq!((Day05 {}).part2(input), "35332647");
 }
