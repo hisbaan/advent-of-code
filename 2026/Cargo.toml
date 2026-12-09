@@ -7,3 +7,4 @@ edition = "2024"
 clap = { version = "4", features = [ "derive" ] }
 cli-clipboard = "*"
 regex = "1"
+nalgebra = "*"
